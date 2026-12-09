@@ -303,9 +303,8 @@ A refused connection (bad key, device limit) arrives as a Socket.IO `connect_err
 ### Releasing
 
 1. Bump `version` in `package.json` (the server and dashboard show it per device).
-2. `npm run build`.
-3. Check the package contents with `npm pack --dry-run`. `dist/` must be included.
-4. `npm publish`.
+2. Check the package contents with `npm pack --dry-run`. Only `dist/`, `README.md`, `LICENSE` and `package.json` should be listed (set by `files` in `package.json`).
+3. `npm publish`. It runs `npm run build` first (`prepublishOnly`), so `dist/` is always fresh.
 
 ## License
 

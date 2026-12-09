@@ -10,6 +10,7 @@ export interface CliArgs {
 }
 
 const parsed = yargs(hideBin(process.argv))
+  .scriptName("webanite-gate")
   .usage("$0 --url <local service> --key <proxy key>")
   .option("url", {
     alias: "u",
