@@ -91,7 +91,7 @@ npm install --save-dev webanite-gate
 | --- | --- | --- | --- |
 | `--url <url>` | `-u` | Yes | The local service to expose, for example `http://localhost:3000`. Must start with `http://` or `https://`. A trailing slash is ignored. It may include a path (`http://localhost:8080/api`); request paths are appended to it. |
 | `--key <key>` | `-k` | Yes | Your Gate's proxy key (`fdt_...`). `--room` and `-r` are accepted as older names for this option. |
-| `--server <url>` | `-s` | No | The Webanite server to connect to. Defaults to the `BASE_URL` environment variable. Only change this if you run your own Webanite server or are developing against a local one. |
+| `--server <url>` | `-s` | No | The Webanite server to connect to. Defaults to `https://webanite.m3district.tech`, or to the `WEBANITE_SERVER` environment variable when it's set. Only change this if you run your own Webanite server or are developing against a local one. |
 | `--help` | | | Show the usage text. |
 | `--version` | | | Show the CLI version. |
 
@@ -225,7 +225,7 @@ Nothing is listening on that address. Check the service is running and the port 
 Your service took too long to answer. Long-running work should be moved off the request (respond first, then process).
 
 **`could not reach <server> (...), retrying...`** right after starting
-The CLI can't reach the Webanite server. Check your internet connection, any proxy or firewall, and the `--server` value (or the `BASE_URL` environment variable).
+The CLI can't reach the Webanite server. Check your internet connection, any proxy or firewall, and the `--server` value (or the `WEBANITE_SERVER` environment variable).
 
 **The page loads but looks broken, or redirects to `localhost`**
 Your app probably builds absolute links from its own `Host` (for example `http://localhost:3000/assets/...`). Use relative links, or build URLs from `X-Forwarded-Host` / `X-Forwarded-Proto`. Many frameworks have a "trust proxy" setting for this. Dev servers that check the `Host` header (such as Vite's `server.allowedHosts`) don't need changes, because the CLI sends your local host.
@@ -254,12 +254,14 @@ npm start -- --url http://localhost:3000 --key fdt_...   # runs src/ with ts-nod
 npm run dev -- --url http://localhost:3000 --key fdt_... # same, restarting on changes (nodemon)
 ```
 
-The default server comes from the `BASE_URL` environment variable, which is also read from a `.env` file in the current directory:
+The CLI connects to `https://webanite.m3district.tech` unless `--server` or the `WEBANITE_SERVER` environment variable says otherwise. To develop against a local API, put the variable in this folder's `.env`:
 
 ```bash
-# .env — local Webanite API
-BASE_URL="http://localhost:5001"
+# cli/.env — local Webanite API
+WEBANITE_SERVER="http://localhost:5001"
 ```
+
+Only this folder's `.env` is read, never the one in the directory the command is run from, so a `.env` in someone's project can't change where the CLI connects. It isn't published, so installed copies always use the default.
 
 To try your build as an installed command, link it:
 
@@ -279,7 +281,7 @@ src/
   websocket.ts     Socket.IO connection, request forwarding, redirect rewriting, reconnects
   utils/
     args.ts        command-line options (yargs) and validation
-    config.ts      reads BASE_URL from the environment / .env
+    config.ts      default server, WEBANITE_SERVER and the CLI's own .env
     logger.ts      coloured, timestamped log lines
 ```
 

@@ -28,8 +28,8 @@ const parsed = yargs(hideBin(process.argv))
   .option("server", {
     alias: "s",
     type: "string",
-    description: "Webanite server",
-    default: config.BASE_URL,
+    description: "Webanite server (or set WEBANITE_SERVER)",
+    default: config.SERVER,
   })
   .check((args) => {
     try {
